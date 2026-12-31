@@ -28,13 +28,16 @@ In Codex, network access and writing to `~/.config/mailmunch-cli` must be allowe
 
 | Job | Command |
 |---|---|
+| See what there is | `mailmunch lists list`, `mailmunch forms list`, `mailmunch pages list`, `mailmunch emails list` |
 | Add a contact | `mailmunch contacts add sam@example.com --list <list-id> --tag vip` |
 | Find contacts | `mailmunch contacts list --joined-days 7` |
 | Make a list | `mailmunch lists create "Newsletter"` |
-| Make a popup | `mailmunch forms create --type popup --headline "Get 10% off"` |
+| Make a popup | `mailmunch forms create --type popup --headline "Get 10% off" --list <list-id>` (left out: a new list) |
 | Code for the website | `mailmunch sites install-code` |
 | Make a landing page | `mailmunch pages create --headline "Spring baking class"` |
 | Draft an email | `mailmunch emails draft --subject "Hi" --heading "Hello" --paragraph "Some news." --list <list-id>` |
+| Draft a welcome email | the same with `--kind welcome`, sent to people who join that list |
+| Sender addresses | `mailmunch senders list`, `mailmunch senders add <email>` |
 | Send a test | `mailmunch emails test <email-id> --to <verified-sender>` |
 | Send or schedule | `mailmunch emails send <email-id>` |
 | See results | `mailmunch reports overview --days 30` |

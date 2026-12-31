@@ -20,9 +20,9 @@ This skill works in the user's own Mailmunch account. Use the first option that 
 <!-- /standalone:connect -->
 
 1. Call `list_sites` to see which Mailmunch sites this connection can reach. If there is more than one, ask which site to work on and use that site for the rest of the conversation.
-2. Call `get_account_overview` for that site to see contacts, lists, forms, emails and recent results, and `get_account_limits` to see what the plan allows.
+2. Call `get_account_overview` for that site for contacts and recent results, and `get_account_limits` for the plan and whether a sender is verified. Then `list_lists`, `list_forms`, `list_landing_pages`, `list_emails` and `list_journeys` for what exists and what is switched on.
 3. Give the user a short summary in plain words: how many contacts, the main lists, what is switched on, and anything that needs attention (for example no verified sender address, or a form with no welcome email).
-4. Offer two or three next steps that fit what you found, such as:
+4. Say what to do first. If no sender address is verified, that comes first, because no email can go out without it. Then offer two or three next steps that fit what you found, such as:
    - "Add a sign-up popup with a welcome email"
    - "Draft this month's newsletter"
    - "Build a landing page for a launch or offer"
@@ -38,7 +38,7 @@ What this connection can do depends on the permission the user picked when conne
 | Sites | `mailmunch sites list`, then `mailmunch sites use <site-id>` |
 | No site yet | `mailmunch sites create example.com` |
 | Overview and plan | `mailmunch reports overview`, `mailmunch sites limits` |
-| Senders and forms | `mailmunch senders list`, `mailmunch forms list` |
+| What exists | `mailmunch senders list`, `mailmunch lists list`, `mailmunch forms list`, `mailmunch pages list`, `mailmunch emails list` |
 
 Commands that send, publish, switch on or off, or delete stop with a plan (exit code 5) and nothing has happened yet. Show the plan to the user, and only after a clear yes run `mailmunch confirm <plan-id>`. Every command takes `--help` and `--json`.
 <!-- /standalone:cli -->

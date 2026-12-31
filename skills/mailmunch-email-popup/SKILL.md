@@ -5,7 +5,7 @@ description: Add an email popup, exit-intent offer, slide-in, announcement bar o
 
 # Add an email popup or sign-up form
 
-Mailmunch hosts the form and saves the sign-ups to a list. The website only needs one script tag, so don't write your own popup, timers or subscribe endpoint. Everything starts switched off.
+Mailmunch hosts the form and saves the sign-ups to a list. The website only needs one script tag, so don't write your own popup, timers or subscribe endpoint. Everything starts switched off. If the user isn't there to answer, use what their site or project already says, keep everything switched off, and list what you assumed and what you still need from them.
 
 <!-- standalone:connect -->
 ## Connect Mailmunch first
@@ -23,16 +23,17 @@ This skill works in the user's own Mailmunch account. Use the first option that 
 
 ## Steps
 
-1. **Agree on the form.** Kind (popup, slide-in, top bar, or embedded in the page) and the offer. Only promise what the user gave you: don't invent discount codes.
-2. **Pick the site and list.** `list_sites`, then `list_lists`. If the website isn't there yet, add it with `create_site`.
-3. **Create the form** with `create_form`. Take the button colour and wording from the website's own code. Adjust with `edit_form`, and set when it shows (delay, scrolling, about to leave, phones) with `update_form_settings`.
-4. **Add the script to the website.** Get it with `get_install_code` and put it once in the `<head>` of the layout every page shares.
+1. **Agree on the form.** Kind (popup, slide-in, top bar, or embedded in the page) and the offer. Only promise what the user gave you: don't invent discount codes. If there is a code, show it on the thank-you step and in the welcome email, and ask the user to check that it works in their shop.
+2. **Pick the site and list.** `list_sites`, then `list_lists`. If the website isn't there yet, add it with `create_site`. Look at `list_forms` first, so you don't make a form that already exists. For a general newsletter, use the list they have. For an offer, use a list of its own: the welcome email goes to everyone who joins the list, so on a shared list other people would get the code too. `create_form` without a `listId` makes a new list. Tell the user that later newsletters must go to both lists.
+3. **Create the form** with `create_form`. Take the button colour and wording from the website's own code. Adjust with `edit_form`, and set when and on which devices it shows with `update_form_settings`.
+   - Timing: a popup shows at whichever comes first, its delay (10 seconds unless changed) or the visitor leaving (on phones, switching away from the tab). For a leave-only popup, turn on `exitIntent` and set `delaySeconds` to 600, the most allowed, or have the user turn off "Show on Page Load" in the form's Behavior settings in the dashboard. `scrollPercent` only counts if "Show on Page Scroll" is on there. Embedded forms are always visible, so timing doesn't apply to them.
+4. **Add the script to the website.** `create_form` returns it (`installScript`), and so does `get_install_code`. Put it once in the `<head>` of the layout every page shares.
    - Keep the tag's `id="mailmunch-script"` and `data-mailmunch-site-id` exactly as given. Without them no form loads.
-   - Next.js: put it in the root layout with `next/script`, keeping both attributes. Astro: add `is:inline`. WordPress: the Mailmunch plugin adds it.
+   - Next.js: put it in the root layout with `next/script` and `strategy="afterInteractive"`, keeping both attributes. Astro: add `is:inline`. WordPress: the Mailmunch plugin adds it.
    - If the script is already on the site, don't add it again.
-   - If the site sets a Content-Security-Policy, tell the user it must allow Mailmunch's script.
-5. **Embedded forms only:** also place the form's own snippet (`embedCode` from `get_form`) where the form should appear.
-6. **Offer a welcome email** for the same list (`draft_email`, kind welcome) that delivers what the form promised.
+   - If the site sets a Content-Security-Policy, it will block the form. The policy would have to allow scripts from the host in `installScript` and `ajax.googleapis.com` plus `'unsafe-eval'`, styles and pictures from that same host, and connections to it, `forms.mailmunch.co` and `analytics.mailmunch.co`. The form's own inline styles and scripts may need allowing too. That loosens the site's protection, so explain it and get a yes first, then check the browser console for anything still blocked. If the user would rather not, link to the form's own page instead (`shareableLink` from `get_form`).
+5. **Embedded forms only:** also place the form's own snippet, a single `<div>` (`embedCode` from `create_form` or `get_form`), where the form should appear. Without it the form shows nowhere.
+6. **Offer a welcome email** for the same list (`draft_email`, kind welcome) that delivers what the form promised. Check `list_emails` (kind welcome) first: if this list already has one, change that instead of adding a second. You can write it now, but nothing can be sent without a verified sender address (`list_senders`; `add_sender` if none). Also save the business's postal address with `update_site_settings`: emails go out without it, but many countries require it in marketing emails.
 7. **Go live.** Deploy the website the way the user normally does. Switch the form on with `switch_form` (and the email with `switch_welcome_email`) only when the user says so: it returns a plan first, so show it and wait for a clear yes.
 8. **Check it** on the live site in a private window, and tell the user where sign-ups arrive.
 
@@ -41,12 +42,14 @@ This skill works in the user's own Mailmunch account. Use the first option that 
 
 | Step | Command |
 |---|---|
-| Site and list | `mailmunch sites list`, `mailmunch sites create example.com`, `mailmunch lists list` |
-| Create | `mailmunch forms create --type popup --headline "..." --description "..." --button "..." --color "#0157FF"` |
-| Words | `mailmunch forms get <form-id>` (slots and embed code), `mailmunch forms edit <form-id> --text <slot>="..."` |
-| When it shows | `mailmunch forms settings <form-id> --delay 10 --exit-intent on --mobile on` |
+| Site and list | `mailmunch sites list`, `mailmunch sites create example.com`, `mailmunch lists list`, `mailmunch forms list` |
+| Create | `mailmunch forms create --type popup --headline "..." --description "..." --button "..." --color "#0157FF"`, with `--list <list-id>` for a list they have (left out: a new list) |
+| Words | `mailmunch forms get <form-id>` (slots, embed code and the form's own link), `mailmunch forms edit <form-id> --text <slot>="..."` |
+| When it shows | `mailmunch forms settings <form-id> --delay 10 --exit-intent on --mobile on` (leave-only: `--delay 600`) |
 | Script | `mailmunch sites install-code` |
 | Welcome email | `mailmunch emails draft --kind welcome --list <list-id> --subject "..." --heading "..." --paragraph "..."` |
+| Sender | `mailmunch senders list`, `mailmunch senders add <email>` |
+| Postal address | `mailmunch sites settings` shows it, `mailmunch sites update --address "..." --city "..." --zip "..." --country "..."` saves it |
 | Switch on | `mailmunch forms on <form-id>`, `mailmunch emails welcome-on <email-id>` |
 
 Commands that send, publish, switch on or off, or delete stop with a plan (exit code 5) and nothing has happened yet. Show the plan to the user, and only after a clear yes run `mailmunch confirm <plan-id>`. Every command takes `--help` and `--json`.

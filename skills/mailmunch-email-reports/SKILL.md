@@ -19,9 +19,9 @@ This skill works in the user's own Mailmunch account. Use the first option that 
 3. **Neither.** Ask the user to add the connector `https://mcp.mailmunch.com/mcp` to their assistant and sign in (steps: https://www.mailmunch.com/ai), then carry on once the tools appear.
 <!-- /standalone:connect -->
 
-1. **Pick the scope.** One email (`get_email_report`), the best recent emails (`top_emails`), two emails side by side (`compare_emails`), a form (`get_form_report`), an automation (`get_journey_report`), or the list over time (`get_list_growth`). `get_account_overview` gives the big picture.
+1. **Pick the scope.** `list_emails` gives the ids of sent emails. One email (`get_email_report`), the best recent emails (`top_emails`), two emails side by side (`compare_emails`), a form (`get_form_report`), an automation (`get_journey_report`), or the list over time (`get_list_growth`). `get_account_overview` gives the big picture.
 2. **Explain in plain words.** Lead with the one or two numbers that matter for the user's question, compare with their own recent results rather than generic benchmarks, and say when numbers are too small to draw conclusions.
-3. **If a number is unavailable**, say so; don't treat it as zero.
+3. **If a number is unavailable**, say so; don't treat it as zero. If nothing has been sent yet, say there is nothing to judge, and offer a first newsletter or welcome email instead. If the overview counts sends that no listed email explains, say you can't see which emails they were.
 4. **Suggest next steps** that the user can do with Mailmunch, for example:
    - Low opens: a clearer, more specific subject line next time, or check the sender address.
    - Good opens but few clicks: one clear call to action, higher up in the email.

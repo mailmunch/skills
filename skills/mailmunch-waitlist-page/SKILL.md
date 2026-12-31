@@ -5,7 +5,7 @@ description: Put up a waitlist, coming-soon or early-access page that collects e
 
 # Launch a waitlist page
 
-The result is a hosted page with a sign-up form, a list of the people who joined, and a welcome email that confirms their place. No website or backend is needed. Everything starts unpublished.
+The result is a hosted page with a sign-up form, a list of the people who joined, and a welcome email that confirms their place. No website or backend is needed. Everything starts unpublished. If the user isn't there to answer, use what their site or project already says, keep everything switched off, and list what you assumed and what you still need from them.
 
 <!-- standalone:connect -->
 ## Connect Mailmunch first
@@ -26,8 +26,8 @@ This skill works in the user's own Mailmunch account. Use the first option that 
 1. **Brief.** Product name, one sentence on what it does and for whom, and what people get for joining (early access, a launch discount, updates). Use what the user or their project already says. Don't invent launch dates, user counts or testimonials.
 2. **List.** Make one just for this launch with `create_list`, such as "Acme waitlist", so it can be emailed separately later.
 3. **Page.** `create_landing_page` with a short headline, one sentence under it, two to four points and a button such as "Join the waitlist". Set the thank-you message too. Show the preview and refine with `edit_landing_page`.
-4. **Address.** Set a short slug and the search title with `update_landing_page_settings`.
-5. **Confirmation email.** `draft_email`, kind welcome, for the same list: say they're on the list and what happens next. It needs a verified sender (`list_senders`, `add_sender`).
+4. **Search title and address.** Set the search title and description with `update_landing_page_settings`. A short `slug` only works if the site has its own landing page domain, set in the dashboard. Otherwise Mailmunch gives the page a fixed address, and a call that includes a slug is refused as a whole.
+5. **Confirmation email.** `draft_email`, kind welcome, for the same list: say they're on the list and what happens next. You can write it now, but nothing can be sent without a verified sender address (`list_senders`; `add_sender` if none). Also save the business's postal address with `update_site_settings`: emails go out without it, but many countries require it in marketing emails.
 6. **Publish.** Only when the user says so: `switch_landing_page` and `switch_welcome_email`. Each returns a plan first; show it and wait for a clear yes. Then give the user the page link.
 7. **On launch day,** email the list with `draft_email` and `send_broadcast`, again only after a clear yes.
 
@@ -39,8 +39,9 @@ This skill works in the user's own Mailmunch account. Use the first option that 
 | List | `mailmunch lists create "Acme waitlist"` |
 | Page | `mailmunch pages create --headline "..." --subheadline "..." --bullet "..." --button "Join the waitlist" --list <list-id> --success-message "..."` |
 | Change | `mailmunch pages get <page-id>` (slots), `mailmunch pages edit <page-id> --text <slot>="..."` |
-| Address | `mailmunch pages settings <page-id> --slug <slug> --seo-title "..."` |
+| Search title | `mailmunch pages settings <page-id> --seo-title "..."` (`--slug <slug>` only with your own page domain) |
 | Sender | `mailmunch senders list`, `mailmunch senders add <email>` |
+| Postal address | `mailmunch sites settings` shows it, `mailmunch sites update --address "..." --city "..." --zip "..." --country "..."` saves it |
 | Confirmation email | `mailmunch emails draft --kind welcome --list <list-id> --subject "..." --heading "..." --paragraph "..."` |
 | Publish | `mailmunch pages publish <page-id>`, `mailmunch emails welcome-on <email-id>` |
 | Launch day | `mailmunch emails draft ... --list <list-id>`, then `mailmunch emails send <email-id>` |

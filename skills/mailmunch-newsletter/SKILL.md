@@ -19,13 +19,15 @@ This skill works in the user's own Mailmunch account. Use the first option that 
 3. **Neither.** Ask the user to add the connector `https://mcp.mailmunch.com/mcp` to their assistant and sign in (steps: https://www.mailmunch.com/ai), then carry on once the tools appear.
 <!-- /standalone:connect -->
 
-1. **Audience.** Ask who should get it. `list_lists` and `list_segments` show the options; `preview_audience` shows how many contacts match. Make a segment with `create_segment` if the user describes a group that doesn't exist yet.
-2. **Look back.** `top_emails` and `get_email_report` on recent sends show which subjects and topics did well. Use that to suggest a subject line and angle.
-3. **Design.** Offer a template gallery with `list_email_templates`, or design from scratch. Create the draft with `draft_email` and refine with `edit_email`. Add the user's pictures with `upload_image` if they share any.
+If the user isn't there to answer, draft with what you know, send nothing, and list what you assumed and what you still need from them.
+
+1. **Audience.** Ask who should get it. If forms or pages fill separate lists, ask if those people should get it too. Check now that nothing will hold up the send: a verified sender address (`list_senders`; `add_sender` if none). Also save the business's postal address with `update_site_settings`: emails go out without it, but many countries require it in marketing emails. `list_lists` and `list_segments` show the options; `preview_audience` shows how many contacts match. Make a segment with `create_segment` if the user describes a group that doesn't exist yet.
+2. **Look back.** `top_emails` and `get_email_report` on recent sends show which subjects and topics did well. Use that to suggest a subject line and angle. If nothing has been sent yet, skip this.
+3. **Design.** Offer a template gallery with `list_email_templates`, or design from scratch. Create the draft with `draft_email` and refine with `edit_email`. Add the user's pictures with `upload_image` if they share any. Ask for the link the main button should open, such as the product page.
 4. **Check before sending.**
-   - A verified sender address (`list_senders`; `add_sender` if none).
+   - Dates: if the email mentions a day or deadline, tell the user when it must go out to still be useful.
    - Subject, preview text and a clear call to action.
-   - `send_test_email` to the user's own address.
+   - `send_test_email`, which only goes to the site's own verified sender addresses.
 5. **Send or schedule.** Only when the user clearly asks, call `send_broadcast`. It first returns a plan (audience size, time, subject): show it in plain words and wait for a clear yes before confirming. Sending can't be undone. A scheduled send can be stopped with `cancel_scheduled_broadcast`.
 6. **Afterwards.** Offer to check results with `get_email_report` a day later, and `resend_to_non_openers` if the user wants a second try.
 
@@ -40,6 +42,7 @@ This skill works in the user's own Mailmunch account. Use the first option that 
 | Draft | `mailmunch emails draft --subject "..." --heading "..." --paragraph "..." --list <list-id>` |
 | Refine | `mailmunch emails get <email-id>` (preview link and slots), `mailmunch emails edit <email-id> --text <slot>="..."` |
 | Sender | `mailmunch senders list`, `mailmunch senders add <email>` |
+| Postal address | `mailmunch sites settings` shows it, `mailmunch sites update --address "..." --city "..." --zip "..." --country "..."` saves it |
 | Test | `mailmunch emails test <email-id> --to <verified-sender>` |
 | Send or schedule | `mailmunch emails send <email-id>`, adding `--at "YYYY-MM-DD HH:MM" --timezone <zone>` to schedule |
 | Stop a scheduled send | `mailmunch emails cancel <email-id>` |
